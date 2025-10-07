@@ -3,12 +3,14 @@ import subprocess
 from pathlib import Path
 import modal
 
+#custom install of wanvideowrapper custom node for comfyui
 def install_wanvideo_wrapper():
     # Clone WanVideo wrapper
     subprocess.run("git clone https://github.com/kijai/ComfyUI-WanVideoWrapper.git /root/comfy/ComfyUI/custom_nodes/ComfyUI-WanVideoWrapper", shell=True, check=True)
     # Install its requirements
     subprocess.run("pip install -r /root/comfy/ComfyUI/custom_nodes/ComfyUI-WanVideoWrapper/requirements.txt", shell=True, check=True)
 
+#Downloading the models using aria2c
 def download_with_aria2c():
     # Ensure ComfyUI is installed before proceeding
     subprocess.run("comfy --skip-prompt install --nvidia", shell=True, check=True)
@@ -24,6 +26,7 @@ def download_with_aria2c():
 
     # URLs for the models with correct file extensions
     urls = {
+        #to add new model insert names and urls in the same format
         # f"{base_dir}/vae/Wan2_1_VAE_bf16.safetensors": "https://huggingface.co/Kijai/WanVideo_comfy/resolve/main/Wan2_1_VAE_bf16.safetensors?download=true",
         # f"{base_dir}/vae/wan_2.2_vae.safetensors": "https://huggingface.co/Comfy-Org/Wan_2.2_ComfyUI_Repackaged/resolve/main/split_files/vae/wan2.2_vae.safetensors",
         f"{base_dir}/vae/wan_2.1_vae.safetensors": "https://huggingface.co/Comfy-Org/Wan_2.1_ComfyUI_repackaged/resolve/main/split_files/vae/wan_2.1_vae.safetensors?download=true",
@@ -74,6 +77,7 @@ wan = (
     .run_function(download_with_aria2c)
     .run_function(install_wanvideo_wrapper)
     .run_commands(
+        #for new customnodes use the same format and just change the github link
         "comfy node install https://github.com/city96/ComfyUI-GGUF",
         # "comfy node install https://github.com/Fannovel16/ComfyUI-Frame-Interpolation.git",
         # "comfy node install https://github.com/cubiq/ComfyUI_essentials.git",
@@ -106,3 +110,4 @@ app = modal.App(name="wan-comfyui", image=wan)
 @modal.web_server(8000, startup_timeout=60)
 def ui():
     subprocess.Popen("comfy launch -- --listen 0.0.0.0 --port 8000", shell=True)
+
